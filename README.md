@@ -98,7 +98,7 @@ path and caps the blast radius at its balance — prefer it over a real card.
 ## Project docs
 
 - **HANDOFF.md** — current state, what works, what's next
-- **CHANGELOG.md** — version history
+- **docs/CHANGELOG.md** — version history
 - **SECURITY.md** — threat model, what's exposed, payment handling
 - **DESIGN.md** — why it's built this way
 - **OPERATIONS.md** — deploy, run, verify, troubleshoot
