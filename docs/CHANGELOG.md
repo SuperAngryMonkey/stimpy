@@ -3,6 +3,9 @@
 All notable changes to this project are documented here.
 Format loosely follows Keep a Changelog. Dates are ISO 8601.
 
+## 2026-12-11
+- **Added:** order PIN on POST /order (page prompts; ren sends it from ~/.config/ren/pin); 5 wrong PINs lock ordering for 15 min.
+
 ## [0.2.0] — 2026-10-29
 
 ### Added
