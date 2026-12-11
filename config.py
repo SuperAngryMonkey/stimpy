@@ -65,3 +65,8 @@ USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 )
+
+# Order PIN, as a SHA-256 hex digest. Set it in config_local.py, never here:
+#   python3 -c "import hashlib;print(hashlib.sha256(b'1234').hexdigest())"
+STIMPY_PIN_SHA256 = getattr(_local, "STIMPY_PIN_SHA256", "")
+

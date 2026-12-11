@@ -165,10 +165,10 @@
     document.getElementById('orderBtn').disabled = on;
     document.getElementById('dryBtn').disabled = on;
   }
-  async function post(path) {
+  async function post(path, headers) {
     lock(true);
     try {
-      const r = await fetch(path, { method: 'POST' });
+      const r = await fetch(path, { method: 'POST', headers: headers || {} });
       const d = await r.json();
       setStatus(d.message, d.ok ? 'ok' : 'err');
       if (d.ok && path === '/order') setTimeout(() => location.reload(), 2500);
@@ -180,8 +180,10 @@
   }
   function placeOrder() {
     if (!confirm("Place the order for real? Default: carryout, cash at pickup.")) return;
+    const pin = prompt("Order PIN:");
+    if (!pin) return;
     setStatus('Placing order\u2026', '');
-    post('/order');
+    post('/order', { 'X-Stimpy-Pin': pin });
   }
   function dryRun() {
     setStatus('Validating & pricing\u2026', '');

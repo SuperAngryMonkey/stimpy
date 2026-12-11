@@ -8,8 +8,11 @@ gift card on request (ADR 0004).
 
 "Happy happy joy joy." — Stimpson J. Cat
 """
+import hashlib
+import hmac
 import logging
 import os
+import time
 from datetime import datetime
 
 import requests
@@ -40,6 +43,38 @@ app = Flask(__name__)
 # In-memory record of the last order placed this process lifetime.
 # Persistence is deliberately out of scope for the POC (see DESIGN.md).
 LAST_ORDER = {"placed_at": None, "order_id": None, "amount": None, "mode": None, "pay": None}
+
+# ---- Order PIN ------------------------------------------------------------
+# Placing a real order needs a PIN, sent in the X-Stimpy-Pin header (the page
+# asks for it; ren reads it from ~/.config/ren/pin). Only its SHA-256 is kept,
+# in config_local.py as STIMPY_PIN_SHA256. No PIN configured = no orders.
+# Five wrong PINs lock ordering for 15 minutes (in memory, whole box).
+PIN_SHA256 = getattr(config, "STIMPY_PIN_SHA256", "") or ""
+PIN_MAX_FAILS = 5
+PIN_LOCK_SECONDS = 15 * 60
+_pin_state = {"fails": 0, "locked_until": 0.0}
+
+
+def _pin_check():
+    """Return None if the request carries the right PIN, else an error response."""
+    now = time.time()
+    if _pin_state["locked_until"] > now:
+        mins = int((_pin_state["locked_until"] - now) // 60) + 1
+        return jsonify({"ok": False, "message": f"Too many wrong PINs. Try again in {mins} min."}), 429
+    if not PIN_SHA256:
+        return jsonify({"ok": False, "message": "Ordering is disabled: no PIN is configured."}), 503
+    given = (request.headers.get("X-Stimpy-Pin") or "").strip()
+    digest = hashlib.sha256(given.encode()).hexdigest()
+    if given and hmac.compare_digest(digest, PIN_SHA256):
+        _pin_state["fails"] = 0
+        return None
+    _pin_state["fails"] += 1
+    log.warning("Wrong order PIN (%d/%d) from %s", _pin_state["fails"], PIN_MAX_FAILS, request.remote_addr)
+    if _pin_state["fails"] >= PIN_MAX_FAILS:
+        _pin_state["fails"] = 0
+        _pin_state["locked_until"] = now + PIN_LOCK_SECONDS
+        return jsonify({"ok": False, "message": "Too many wrong PINs. Ordering locked for 15 min."}), 429
+    return jsonify({"ok": False, "message": "Wrong PIN."}), 401
 
 
 def _params():
@@ -77,6 +112,9 @@ def order():
     ?pay=cash|card|giftcard   default payment_local.PAYMENT_TYPE, else cash
     ?coupon=CODE
     """
+    denied = _pin_check()
+    if denied:
+        return denied
     try:
         mode, ptype = _params()
         coupon = request.args.get("coupon") or None

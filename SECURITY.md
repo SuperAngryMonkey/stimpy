@@ -64,3 +64,10 @@ which is gitignored. The repo tracks config_local.example.py with placeholder
 values only. Commits before 2026-08-05 predate this split and contain the
 old hardcoded identity; the repo is private and stays private unless history
 is rewritten.
+
+## Order PIN (2026-12-11)
+Placing a real order (`POST /order`) needs the order PIN in the `X-Stimpy-Pin` header.
+The web page asks for it; ren reads it from `~/.config/ren/pin` (0600) on the Mac.
+Stimpy keeps only its SHA-256 (`STIMPY_PIN_SHA256` in `config_local.py`); with none set, ordering is off.
+Five wrong PINs lock ordering for 15 minutes. `/dryrun` and the read endpoints stay open.
+To change it: write the new PIN to `~/.config/ren/pin`, put its SHA-256 in `/opt/stimpy/config_local.py`, `systemctl restart stimpy`.

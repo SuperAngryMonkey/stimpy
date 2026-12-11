@@ -22,3 +22,7 @@ ADDR_UNIT = ""  # apartment / suite number, delivery only
 # Store that delivers to the address above. Leave blank to auto-resolve
 # from the Domino's store locator on first delivery dry run.
 DELIVERY_STORE_ID = ""
+
+# Order PIN (SHA-256 hex of the PIN). Blank = ordering disabled.
+# python3 -c "import hashlib;print(hashlib.sha256(b'your-pin').hexdigest())"
+STIMPY_PIN_SHA256 = ""

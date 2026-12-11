@@ -21,6 +21,16 @@ import requests
 from mcp.server.fastmcp import FastMCP
 
 STIMPY_URL = os.environ.get("STIMPY_URL", "http://100.84.231.64:5000")
+PIN_FILE = os.path.expanduser(os.environ.get("STIMPY_PIN_FILE", "~/.config/ren/pin"))
+
+
+def _pin() -> str:
+    """The order PIN stimpy requires; kept in a 0600 file, never in config."""
+    try:
+        with open(PIN_FILE) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
 TIMEOUT = 60
 
 mcp = FastMCP("ren")
@@ -101,7 +111,10 @@ def pizza_order(confirm: bool = False, coupon: str = "", mode: str = "", pay: st
         }
     return _json(
         requests.post(
-            f"{STIMPY_URL}/order", params=_params(coupon, mode, pay), timeout=120
+            f"{STIMPY_URL}/order",
+            params=_params(coupon, mode, pay),
+            headers={"X-Stimpy-Pin": _pin()},
+            timeout=120,
         )
     )
 
