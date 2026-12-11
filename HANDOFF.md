@@ -10,13 +10,13 @@ review. End-to-end validation pending first dry run on the target LXC.
   topping options, carryout override) — see DESIGN.md.
 - All order codes confirmed against live menu for store 3891 (2026-05-27):
   pizza `P12IPAZA`, ham `H`, pineapple `N`.
-- Target: LXC 206 (`stimpy`) on **proxlab** (`10.0.1.9` / TS `100.105.71.57`),
+- Target: LXC 207 (`stimpy`) on **atlas** (`10.0.1.11` / TS `100.105.88.22`),
   Debian 12, residential IP. Domino's reachability confirmed (HTTP 200 from
   store-locator on 2026-05-27).
 
 > **2026-07-20 correction:** Stimpy's actual Tailscale IP is `100.84.231.64`
-> (verified from proxlab via `pct exec 206 -- tailscale ip -4`). The
-> `100.105.71.57` above is stale. Container is running; app is not
+> (verified from atlas via `pct exec 207 -- tailscale ip -4`). The
+> `100.105.88.22` above is stale. Container is running; app is not
 > daemonized yet — `stimpy.service` exists in `/opt/stimpy/` but isn't
 > installed to systemd or started. Next session: install the unit and
 > flip Heimdall's `/dominos` route to `enabled: true`.

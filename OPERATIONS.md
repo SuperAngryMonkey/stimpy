@@ -2,10 +2,10 @@
 
 Deploy, run, verify, troubleshoot.
 
-**Target:** LXC 206 (`stimpy`) on **proxlab** (`10.0.1.9` / TS `100.105.71.57`),
+**Target:** LXC 207 (`stimpy`) on **atlas** (`10.0.1.11` / TS `100.105.88.22`),
 Debian 12.
 
-Reach the LXC from a Proxmox shell with `pct enter 206` on proxlab, or over
+Reach the LXC from a Proxmox shell with `pct enter 207` on atlas, or over
 SSH/Tailscale once joined.
 
 ## Deploy
@@ -95,6 +95,6 @@ Read the new code, update `config.py`, restart, dry-run.
 ## If everything 403s
 
 Dominos rejects business/datacenter/cloud IPs. Stimpy must egress from a
-residential connection (proxlab at home). Verify with:
+residential connection (atlas at home). Verify with:
 `curl -s https://ifconfig.me` from the LXC — if that IP is not the home
 WAN address, fix routing before touching the app.
